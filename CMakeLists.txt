@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(CustomFont VERSION 0.1.3)
+project(CustomFont VERSION 0.1.5)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(${PROJECT_NAME} SHARED src/main.cpp)

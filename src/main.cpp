@@ -228,7 +228,7 @@ class $modify(CustomFontEditor,EditorUI){
         if(!button)return items;
         button->setID(lenziptools::fontSelector);
         lenziptools::matchButton(button,minus);
-        lenziptools::setSelectorAppearance(button,lenziptools::fontSelected(this));
+        lenziptools::registerSelector(this,lenziptools::fontSelector,sprite);
         items->insertObject(button,index);
         return items;
     }
@@ -238,14 +238,37 @@ class $modify(CustomFontEditor,EditorUI){
         if(!warp||!warp->getParent())return;
         auto* parent=warp->getParent();
         if(parent->getChildByID(lenziptools::fontToolbar)){lenziptools::sync(this);return;}
-        auto* sprite=lenziptools::squareSprite(warp,"F");
-        if(!sprite)return;
+        // Use exactly the same bounds, background and slot as Parallen.
+        auto* frame=CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName("edit_warpBtn_001.png");
+        if(!frame)return;
+        auto size=warp->getContentSize();
+        auto* sprite=CCNode::create();
+        sprite->setContentSize(size);
+        auto* background=NineSlice::create("GJ_button_01.png");
+        if(!background)return;
+        background->setContentSize(size);
+        background->setPosition(size/2.f);
+        sprite->addChild(background);
+        auto* top=CCLabelBMFont::create("CUST","bigFont.fnt");
+        auto* bottom=CCLabelBMFont::create("FONT","bigFont.fnt");
+        if(!top||!bottom)return;
+        float width=frame->getOriginalSize().width;
+        // Parallen's lettering occupies a 106x80 canvas at this width.
+        // Match its glyph width, line height and spacing.
+        float scale=std::min(width*.96f/std::max(top->getContentWidth(),bottom->getContentWidth()),
+                             width*.31f/std::max(top->getContentHeight(),bottom->getContentHeight()));
+        top->setScale(scale);bottom->setScale(scale);
+        top->setPosition({size.width*.5f,size.height*.5f+width*.17f});
+        bottom->setPosition({size.width*.5f,size.height*.5f-width*.17f});
+        sprite->addChild(top);sprite->addChild(bottom);
         auto* item=CCMenuItemSpriteExtra::create(sprite,this,menu_selector(CustomFontEditor::assign));
         if(!item)return;
         item->setID(lenziptools::fontToolbar);
+        item->setUserObject(lenziptools::fontBackgroundRef,background);
         lenziptools::matchButton(item,warp);
         item->setPosition(lenziptools::toolbarSlot(warp));
         parent->addChild(item);
+        setUserObject(lenziptools::fontToolbarRef,item);
         lenziptools::sync(this);
     }
     bool init(LevelEditorLayer* layer){
@@ -256,10 +279,28 @@ class $modify(CustomFontEditor,EditorUI){
     void createMoveMenu(){EditorUI::createMoveMenu();addFontToolbar();}
     void toggleMode(CCObject* sender){EditorUI::toggleMode(sender);lenziptools::sync(this);}
     void updateButtons(){EditorUI::updateButtons();lenziptools::sync(this);}
+    void selectObject(GameObject* object,bool ignoreFilter){
+        EditorUI::selectObject(object,ignoreFilter);
+        lenziptools::syncFontAction(this,lenziptools::fontSelected(this));
+    }
+    void selectObjects(CCArray* objects,bool ignoreFilter){
+        EditorUI::selectObjects(objects,ignoreFilter);
+        lenziptools::syncFontAction(this,lenziptools::fontSelected(this));
+    }
+    void deselectAll(){
+        EditorUI::deselectAll();
+        lenziptools::syncFontAction(this,lenziptools::fontSelected(this));
+    }
+    void deselectObject(GameObject* object){
+        EditorUI::deselectObject(object);
+        lenziptools::syncFontAction(this,lenziptools::fontSelected(this));
+    }
     void assign(CCObject*){
+        if(!lenziptools::fontSelected(this) || !lenziptools::hasSelectedObjects(this))return;
         auto g=capture(this);
         auto* selected=getSelectedObjects();
-        if(!g && selected && selected->count()){message("Select ordinary editor objects to save a character.");return;}
+        if(!selected || !selected->count())return;
+        if(!g){message("Select ordinary editor objects to save a character.");return;}
         if(auto* popup=FontPopup::create(this,std::move(g)))popup->show();
     }
 };
