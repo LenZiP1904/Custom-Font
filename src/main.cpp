@@ -255,11 +255,11 @@ class $modify(CustomFontEditor,EditorUI){
         float width=frame->getOriginalSize().width;
         // Parallen's lettering occupies a 106x80 canvas at this width.
         // Match its glyph width, line height and spacing.
-        float scale=std::min(width*.96f/std::max(top->getContentWidth(),bottom->getContentWidth()),
-                             width*.31f/std::max(top->getContentHeight(),bottom->getContentHeight()));
+        float scale=std::min(width*1.08f/std::max(top->getContentWidth(),bottom->getContentWidth()),
+                             width*.38f/std::max(top->getContentHeight(),bottom->getContentHeight()));
         top->setScale(scale);bottom->setScale(scale);
-        top->setPosition({size.width*.5f,size.height*.5f+width*.17f});
-        bottom->setPosition({size.width*.5f,size.height*.5f-width*.17f});
+        top->setPosition({size.width*.5f,size.height*.5f+width*.18f});
+        bottom->setPosition({size.width*.5f,size.height*.5f-width*.18f});
         sprite->addChild(top);sprite->addChild(bottom);
         auto* item=CCMenuItemSpriteExtra::create(sprite,this,menu_selector(CustomFontEditor::assign));
         if(!item)return;
