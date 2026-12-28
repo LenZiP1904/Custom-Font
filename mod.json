@@ -1,0 +1,12 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091"
+  },
+  "id": "lenzip.custom-font",
+  "name": "Custom Font",
+  "version": "v0.1.3",
+  "developer": "LenZiP",
+  "description": "Save editor object clusters as glyphs and generate custom text as regular level objects."
+}
